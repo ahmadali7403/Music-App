@@ -14,8 +14,11 @@ import { create } from "zustand";
   playback experience.
 */
 
-const usePlayerStore = create((set) => ({
-  // Player state
+const usePlayerStore = create((set, get) => ({
+  // =========================
+  // Player State
+  // =========================
+
   currentTrack: null,
   queue: [],
   isPlaying: false,
@@ -23,13 +26,106 @@ const usePlayerStore = create((set) => ({
   duration: 0,
   volume: 1,
 
-  // Player actions — logic will be added later
-  playTrack: () => {},
-  togglePlay: () => {},
-  next: () => {},
-  prev: () => {},
-  seek: () => {},
-  setVolume: () => {},
+  // =========================
+  // Player Actions
+  // =========================
+
+  playTrack: (track, newQueue = []) => {
+    set({
+      currentTrack: track,
+      queue: newQueue.length ? newQueue : [track],
+      isPlaying: true,
+      progress: 0,
+      duration: 0,
+    });
+  },
+
+  togglePlay: () => {
+    set((state) => ({
+      isPlaying: !state.isPlaying,
+    }));
+  },
+
+  next: () => {
+    const { currentTrack, queue } = get();
+
+    if (!currentTrack || queue.length === 0) return;
+
+    const currentIndex = queue.findIndex(
+      (track) => track.id === currentTrack.id,
+    );
+
+    const nextIndex = currentIndex + 1;
+
+    if (nextIndex < queue.length) {
+      set({
+        currentTrack: queue[nextIndex],
+        isPlaying: true,
+        progress: 0,
+        duration: 0,
+      });
+    } else {
+      set({
+        isPlaying: false,
+        progress: 0,
+      });
+    }
+  },
+
+  prev: () => {
+    const { currentTrack, queue } = get();
+
+    if (!currentTrack || queue.length === 0) return;
+
+    const currentIndex = queue.findIndex(
+      (track) => track.id === currentTrack.id,
+    );
+
+    const prevIndex = currentIndex - 1;
+
+    if (prevIndex >= 0) {
+      set({
+        currentTrack: queue[prevIndex],
+        isPlaying: true,
+        progress: 0,
+        duration: 0,
+      });
+    }
+  },
+
+  seek: (time) => {
+    set({
+      progress: time,
+    });
+  },
+
+  setVolume: (volume) => {
+    set({
+      volume,
+    });
+  },
+
+  // =========================
+  // Internal Audio Updates
+  // =========================
+
+  setProgress: (progress) => {
+    set({
+      progress,
+    });
+  },
+
+  setDuration: (duration) => {
+    set({
+      duration,
+    });
+  },
+
+  setPlaying: (isPlaying) => {
+    set({
+      isPlaying,
+    });
+  },
 }));
 
 export default usePlayerStore;
