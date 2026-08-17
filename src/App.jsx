@@ -12,9 +12,14 @@ const App = () => {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
+
           <Route path="/search" element={<Search />} />
+
           <Route path="/library" element={<Library />} />
+
           <Route path="/album/:id" element={<AlbumDetail />} />
+
+          <Route path="/playlist/:id" element={<AlbumDetail />} />
         </Route>
       </Routes>
     </BrowserRouter>
