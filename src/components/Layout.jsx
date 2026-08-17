@@ -54,24 +54,34 @@ const Layout = () => {
   useAudioPlayer();
 
   const currentTrack = usePlayerStore((state) => state.currentTrack);
+
   const isPlaying = usePlayerStore((state) => state.isPlaying);
+
   const progress = usePlayerStore((state) => state.progress);
+
   const duration = usePlayerStore((state) => state.duration);
+
   const volume = usePlayerStore((state) => state.volume);
 
   const togglePlay = usePlayerStore((state) => state.togglePlay);
+
   const next = usePlayerStore((state) => state.next);
+
   const prev = usePlayerStore((state) => state.prev);
+
   const seek = usePlayerStore((state) => state.seek);
+
   const setVolume = usePlayerStore((state) => state.setVolume);
 
   const handleSeek = (event) => {
     const value = Number(event.target.value);
+
     seek(value);
   };
 
   const handleVolume = (event) => {
     const value = Number(event.target.value);
+
     setVolume(value);
   };
 
@@ -80,20 +90,38 @@ const Layout = () => {
       {/* =========================
           DESKTOP / TABLET SIDEBAR
           ========================= */}
+
       <aside
         className="
-          fixed left-0 top-0 z-40 hidden h-screen flex-col
-          border-r border-elevated bg-surface
+          fixed
+          left-0
+          top-0
+          z-40
+          hidden
+          h-screen
+          flex-col
+          border-r
+          border-elevated
+          bg-surface
+
           md:flex
-          w-20 p-3
-          lg:w-64 lg:p-6
+          md:w-20
+          md:p-3
+
+          lg:w-64
+          lg:p-6
         "
       >
         {/* Logo */}
+
         <div
           className="
-            mb-10 flex items-center gap-3
+            mb-10
+            flex
+            items-center
             justify-center
+            gap-3
+
             lg:justify-start
           "
         >
@@ -101,7 +129,11 @@ const Layout = () => {
 
           <span
             className="
-              hidden font-display text-xl font-bold
+              hidden
+              font-display
+              text-xl
+              font-bold
+
               lg:block
             "
           >
@@ -110,6 +142,7 @@ const Layout = () => {
         </div>
 
         {/* Navigation */}
+
         <nav className="space-y-2">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -121,11 +154,17 @@ const Layout = () => {
                 title={item.name}
                 className={({ isActive }) =>
                   `
-                    flex items-center rounded-xl
-                    px-3 py-3
-                    transition-colors
+                    flex
+                    items-center
                     justify-center
-                    lg:justify-start lg:gap-3 lg:px-4
+                    rounded-xl
+                    px-3
+                    py-3
+                    transition-colors
+
+                    lg:justify-start
+                    lg:gap-3
+                    lg:px-4
 
                     ${
                       isActive
@@ -144,18 +183,28 @@ const Layout = () => {
         </nav>
 
         {/* Playlists */}
+
         <div className="mt-10">
           <button
             onClick={() => setIsPlaylistsOpen((prev) => !prev)}
             className="
-              flex w-full items-center
+              flex
+              w-full
+              items-center
               justify-center
-              rounded-xl px-3 py-2
-              text-xs font-semibold uppercase tracking-wider
+              rounded-xl
+              px-3
+              py-2
+              text-xs
+              font-semibold
+              uppercase
+              tracking-wider
               text-text-muted
               transition-colors
               hover:text-text-primary
-              lg:justify-between lg:px-4
+
+              lg:justify-between
+              lg:px-4
             "
             title="Playlists"
           >
@@ -163,7 +212,12 @@ const Layout = () => {
 
             <ChevronDown
               className={`
-                hidden h-4 w-4 transition-transform lg:block
+                hidden
+                h-4
+                w-4
+                transition-transform
+                lg:block
+
                 ${isPlaylistsOpen ? "rotate-0" : "-rotate-90"}
               `}
             />
@@ -172,9 +226,15 @@ const Layout = () => {
           {isPlaylistsOpen && (
             <div
               className="
-                mt-2 hidden rounded-xl
-                border border-elevated
-                p-4 text-sm text-text-muted
+                mt-2
+                hidden
+                rounded-xl
+                border
+                border-elevated
+                p-4
+                text-sm
+                text-text-muted
+
                 lg:block
               "
             >
@@ -187,19 +247,29 @@ const Layout = () => {
       {/* =========================
           MAIN CONTENT
           ========================= */}
+
       <main
         className="
-          min-h-screen
-          pb-[270px]
+          h-[calc(100vh-254px)]
+          overflow-y-auto
+          pb-8
+
           md:ml-20
+          md:h-[calc(100vh-90px)]
+
           lg:ml-64
         "
       >
         <div
           className="
-            mx-auto w-full max-w-7xl
-            px-4 py-8
+            mx-auto
+            w-full
+            max-w-7xl
+            px-4
+            py-8
+
             sm:px-6
+
             lg:px-8
           "
         >
@@ -210,12 +280,22 @@ const Layout = () => {
       {/* =========================
           MOBILE BOTTOM TAB BAR
           ========================= */}
+
       <nav
         className="
-          fixed bottom-0 left-0 right-0 z-50
-          flex h-16 items-center justify-around
-          border-t border-elevated
+          fixed
+          bottom-0
+          left-0
+          right-0
+          z-50
+          flex
+          h-16
+          items-center
+          justify-around
+          border-t
+          border-elevated
           bg-surface
+
           md:hidden
         "
       >
@@ -228,9 +308,14 @@ const Layout = () => {
               to={item.path}
               className={({ isActive }) =>
                 `
-                  flex flex-col items-center
-                  justify-center gap-1
-                  text-xs transition-colors
+                  flex
+                  flex-col
+                  items-center
+                  justify-center
+                  gap-1
+                  text-xs
+                  transition-colors
+
                   ${isActive ? "text-accent" : "text-text-muted"}
                 `
               }
@@ -246,28 +331,52 @@ const Layout = () => {
       {/* =========================
           REAL BOTTOM PLAYER
           ========================= */}
+
       <div
         className="
-          fixed bottom-16 left-0 right-0 z-40
+          fixed
+          bottom-16
+          left-0
+          right-0
+          z-40
           h-[190px]
-          border-t border-elevated
+          border-t
+          border-elevated
           bg-surface
-          md:bottom-0 md:h-[90px]
+
+          md:bottom-0
+          md:h-[90px]
         "
       >
         <div
           className="
-            mx-auto flex h-full max-w-7xl
-            flex-col justify-center gap-3
+            mx-auto
+            flex
+            h-full
+            max-w-7xl
+            flex-col
+            justify-center
+            gap-3
             px-4
-            md:flex-row md:items-center md:gap-6
-            sm:px-6 lg:px-8
+
+            md:flex-row
+            md:items-center
+            md:gap-6
+
+            sm:px-6
+
+            lg:px-8
           "
         >
           {/* Track Info */}
+
           <div
             className="
-              flex min-w-0 items-center gap-3
+              flex
+              min-w-0
+              items-center
+              gap-3
+
               md:w-1/4
             "
           >
@@ -275,10 +384,27 @@ const Layout = () => {
               <img
                 src={currentTrack.cover}
                 alt={currentTrack.title}
-                className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                className="
+                  h-12
+                  w-12
+                  shrink-0
+                  rounded-xl
+                  object-cover
+                "
               />
             ) : (
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-elevated">
+              <div
+                className="
+                  flex
+                  h-12
+                  w-12
+                  shrink-0
+                  items-center
+                  justify-center
+                  rounded-xl
+                  bg-elevated
+                "
+              >
                 <Music2 className="h-5 w-5 text-text-muted" />
               </div>
             )}
@@ -297,12 +423,19 @@ const Layout = () => {
           </div>
 
           {/* Controls + Seek */}
+
           <div className="flex flex-1 flex-col gap-2">
             <div className="flex items-center justify-center gap-5">
               <button
                 onClick={prev}
                 disabled={!currentTrack}
-                className="text-text-muted transition-colors hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                className="
+                  text-text-muted
+                  transition-colors
+                  hover:text-text-primary
+                  disabled:cursor-not-allowed
+                  disabled:opacity-40
+                "
                 aria-label="Previous track"
               >
                 <SkipBack className="h-5 w-5" />
@@ -312,8 +445,13 @@ const Layout = () => {
                 onClick={togglePlay}
                 disabled={!currentTrack}
                 className="
-                  flex h-10 w-10 items-center justify-center
-                  rounded-full bg-accent
+                  flex
+                  h-10
+                  w-10
+                  items-center
+                  justify-center
+                  rounded-full
+                  bg-accent
                   text-white
                   transition-transform
                   hover:scale-105
@@ -332,12 +470,20 @@ const Layout = () => {
               <button
                 onClick={next}
                 disabled={!currentTrack}
-                className="text-text-muted transition-colors hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                className="
+                  text-text-muted
+                  transition-colors
+                  hover:text-text-primary
+                  disabled:cursor-not-allowed
+                  disabled:opacity-40
+                "
                 aria-label="Next track"
               >
                 <SkipForward className="h-5 w-5" />
               </button>
             </div>
+
+            {/* Seek Bar */}
 
             <div className="flex items-center gap-2">
               <span className="w-10 text-right text-[11px] text-text-muted">
@@ -352,7 +498,13 @@ const Layout = () => {
                 value={Math.min(progress, duration || 0)}
                 onChange={handleSeek}
                 disabled={!currentTrack || !duration}
-                className="h-1 flex-1 cursor-pointer accent-accent disabled:cursor-not-allowed"
+                className="
+                  h-1
+                  flex-1
+                  cursor-pointer
+                  accent-accent
+                  disabled:cursor-not-allowed
+                "
               />
 
               <span className="w-10 text-[11px] text-text-muted">
@@ -362,10 +514,16 @@ const Layout = () => {
           </div>
 
           {/* Volume */}
+
           <div
             className="
-              hidden items-center gap-2
-              md:flex md:w-1/5 md:justify-end
+              hidden
+              items-center
+              gap-2
+
+              md:flex
+              md:w-1/5
+              md:justify-end
             "
           >
             <Volume2 className="h-5 w-5 text-text-muted" />
@@ -377,7 +535,11 @@ const Layout = () => {
               step="0.01"
               value={volume}
               onChange={handleVolume}
-              className="w-24 cursor-pointer accent-accent"
+              className="
+                w-24
+                cursor-pointer
+                accent-accent
+              "
               aria-label="Volume"
             />
           </div>
