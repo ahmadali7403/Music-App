@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { X, SkipBack, SkipForward, Play, Pause, Music2 } from "lucide-react";
 
 import usePlayerStore from "../store/playerStore";
@@ -22,19 +23,13 @@ const NowPlaying = ({ onClose }) => {
   const [dominantColor, setDominantColor] = useState([22, 22, 29]);
 
   const currentTrack = usePlayerStore((state) => state.currentTrack);
-
   const isPlaying = usePlayerStore((state) => state.isPlaying);
-
   const progress = usePlayerStore((state) => state.progress);
-
   const duration = usePlayerStore((state) => state.duration);
 
   const togglePlay = usePlayerStore((state) => state.togglePlay);
-
   const next = usePlayerStore((state) => state.next);
-
   const prev = usePlayerStore((state) => state.prev);
-
   const seek = usePlayerStore((state) => state.seek);
 
   // =========================
@@ -59,7 +54,6 @@ const NowPlaying = ({ onClose }) => {
         const getColor = () => {
           try {
             const colorThief = new ColorThief();
-
             const color = colorThief.getColor(image);
 
             if (color && isMounted) {
@@ -73,7 +67,9 @@ const NowPlaying = ({ onClose }) => {
         if (image.complete) {
           getColor();
         } else {
-          image.addEventListener("load", getColor, { once: true });
+          image.addEventListener("load", getColor, {
+            once: true,
+          });
         }
       } catch (error) {
         console.log("ColorThief loading failed:", error);
@@ -100,7 +96,23 @@ const NowPlaying = ({ onClose }) => {
   }
 
   return (
-    <div
+    <motion.div
+      initial={{
+        opacity: 0,
+        y: "100%",
+      }}
+      animate={{
+        opacity: 1,
+        y: 0,
+      }}
+      exit={{
+        opacity: 0,
+        y: "100%",
+      }}
+      transition={{
+        duration: 0.4,
+        ease: [0.22, 1, 0.36, 1],
+      }}
       className="
         fixed
         inset-0
@@ -124,33 +136,39 @@ const NowPlaying = ({ onClose }) => {
           )
         `,
       }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Now Playing"
     >
-      {/* ==================================================
-          CLOSE BUTTON
-      ================================================== */}
+      {/* =========================
+          CLOSE
+      ========================= */}
 
-      <button
+      <motion.button
+        type="button"
         onClick={onClose}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.94 }}
         className="
           absolute
           right-4
           top-4
           z-50
-
           flex
           h-9
           w-9
           items-center
           justify-center
-
           rounded-full
           bg-surface/80
           text-text-muted
           backdrop-blur-md
-
           transition-colors
           hover:bg-elevated
           hover:text-text-primary
+          focus-visible:outline-none
+          focus-visible:ring-2
+          focus-visible:ring-accent
 
           sm:right-6
           sm:top-6
@@ -160,11 +178,11 @@ const NowPlaying = ({ onClose }) => {
         aria-label="Close now playing"
       >
         <X className="h-5 w-5" />
-      </button>
+      </motion.button>
 
-      {/* ==================================================
-          MOBILE LAYOUT
-          ================================================== */}
+      {/* =========================
+          MOBILE
+      ========================= */}
 
       <div
         className="
@@ -173,7 +191,6 @@ const NowPlaying = ({ onClose }) => {
           w-full
           flex-col
           items-center
-
           px-5
           pt-16
           pb-5
@@ -185,9 +202,9 @@ const NowPlaying = ({ onClose }) => {
           lg:hidden
         "
       >
-        {/* MOBILE ARTWORK */}
+        {/* Artwork */}
 
-        <div
+        <motion.div
           className="
             flex
             min-h-0
@@ -196,15 +213,16 @@ const NowPlaying = ({ onClose }) => {
             items-center
             justify-center
           "
+          initial={{ opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.45 }}
         >
           <div
             className="
               aspect-square
               w-full
-
               max-w-[min(82vw,420px)]
               max-h-[48vh]
-
               overflow-hidden
               rounded-2xl
               shadow-2xl
@@ -216,87 +234,42 @@ const NowPlaying = ({ onClose }) => {
                 src={currentTrack.cover}
                 alt={currentTrack.title}
                 crossOrigin="anonymous"
-                className="
-                  h-full
-                  w-full
-                  object-cover
-                "
+                className="h-full w-full object-cover"
               />
             ) : (
-              <div
-                className="
-                  flex
-                  h-full
-                  w-full
-                  items-center
-                  justify-center
-                  bg-surface
-                "
-              >
-                <Music2
-                  className="
-                    h-14
-                    w-14
-                    text-text-muted
-                  "
-                />
+              <div className="flex h-full w-full items-center justify-center bg-surface">
+                <Music2 className="h-14 w-14 text-text-muted" />
               </div>
             )}
           </div>
-        </div>
+        </motion.div>
 
-        {/* MOBILE PLAYER */}
+        {/* Player */}
 
-        <div
-          className="
-            w-full
-            shrink-0
-          "
+        <motion.div
+          className="w-full shrink-0"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: 0.4,
+            delay: 0.1,
+          }}
         >
-          {/* TRACK INFO */}
+          {/* Track Info */}
 
-          <div
-            className="
-              mt-4
-              w-full
-              text-center
-            "
-          >
-            <h1
-              className="
-                truncate
-                font-display
-                text-lg
-                font-bold
-
-                sm:text-xl
-              "
-            >
+          <div className="mt-4 w-full text-center">
+            <h1 className="truncate font-display text-lg font-bold sm:text-xl">
               {currentTrack.title}
             </h1>
 
-            <p
-              className="
-                mt-1
-                truncate
-                text-sm
-                text-text-muted
-              "
-            >
+            <p className="mt-1 truncate text-sm text-text-muted">
               {currentTrack.artist || "Unknown Artist"}
             </p>
           </div>
 
-          {/* PROGRESS */}
+          {/* Progress */}
 
-          <div
-            className="
-              mt-4
-              w-full
-
-              sm:mt-5
-            "
-          >
+          <div className="mt-4 w-full sm:mt-5">
             <input
               type="range"
               min="0"
@@ -305,46 +278,33 @@ const NowPlaying = ({ onClose }) => {
               value={Math.min(progress, duration || 0)}
               onChange={handleSeek}
               disabled={!duration}
+              aria-label="Song progress"
               className="
                 h-1
                 w-full
                 cursor-pointer
                 accent-accent
                 disabled:cursor-not-allowed
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-accent
               "
             />
 
-            <div
-              className="
-                mt-1.5
-                flex
-                justify-between
-                text-[10px]
-                text-text-muted
-              "
-            >
+            <div className="mt-1.5 flex justify-between text-[10px] text-text-muted">
               <span>{formatTime(progress)}</span>
-
               <span>{formatTime(duration)}</span>
             </div>
           </div>
 
-          {/* CONTROLS */}
+          {/* Controls */}
 
-          <div
-            className="
-              mt-4
-              flex
-              items-center
-              justify-center
-              gap-8
-
-              sm:mt-5
-              sm:gap-10
-            "
-          >
-            <button
+          <div className="mt-4 flex items-center justify-center gap-8 sm:mt-5 sm:gap-10">
+            <motion.button
+              type="button"
               onClick={prev}
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               className="
                 flex
                 h-9
@@ -356,14 +316,20 @@ const NowPlaying = ({ onClose }) => {
                 transition-colors
                 hover:bg-surface
                 hover:text-text-primary
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-accent
               "
               aria-label="Previous track"
             >
               <SkipBack className="h-5 w-5" />
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
+              type="button"
               onClick={togglePlay}
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
               className="
                 flex
                 h-14
@@ -374,36 +340,29 @@ const NowPlaying = ({ onClose }) => {
                 bg-accent
                 text-white
                 shadow-lg
-                transition-transform
-                hover:scale-105
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-white
+                focus-visible:ring-offset-2
+                focus-visible:ring-offset-background
 
                 sm:h-15
                 sm:w-15
               "
-              aria-label={isPlaying ? "Pause" : "Play"}
+              aria-label={isPlaying ? "Pause track" : "Play track"}
             >
               {isPlaying ? (
-                <Pause
-                  className="
-                    h-6
-                    w-6
-                    fill-current
-                  "
-                />
+                <Pause className="h-6 w-6 fill-current" />
               ) : (
-                <Play
-                  className="
-                    ml-0.5
-                    h-6
-                    w-6
-                    fill-current
-                  "
-                />
+                <Play className="ml-0.5 h-6 w-6 fill-current" />
               )}
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
+              type="button"
               onClick={next}
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               className="
                 flex
                 h-9
@@ -415,18 +374,21 @@ const NowPlaying = ({ onClose }) => {
                 transition-colors
                 hover:bg-surface
                 hover:text-text-primary
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-accent
               "
               aria-label="Next track"
             >
               <SkipForward className="h-5 w-5" />
-            </button>
+            </motion.button>
           </div>
-        </div>
+        </motion.div>
       </div>
 
-      {/* ==================================================
-          LAPTOP / DESKTOP LAYOUT
-          ================================================== */}
+      {/* =========================
+          LAPTOP / DESKTOP
+      ========================= */}
 
       <div
         className="
@@ -435,101 +397,58 @@ const NowPlaying = ({ onClose }) => {
           w-full
           items-center
           justify-center
-
           px-8
 
           lg:flex
           lg:px-12
         "
       >
-        <div
-          className="
-            flex
-            w-full
-            max-w-5xl
-            items-center
-            gap-12
-          "
-        >
-          {/* DESKTOP ART */}
+        <div className="flex w-full max-w-5xl items-center gap-12">
+          {/* Artwork */}
 
-          <div
-            className="
-              flex
-              w-1/2
-              items-center
-              justify-center
-            "
+          <motion.div
+            className="flex w-1/2 items-center justify-center"
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.45 }}
           >
-            <div
-              className="
-                w-full
-                max-w-[460px]
-                overflow-hidden
-                rounded-2xl
-                shadow-2xl
-              "
-            >
+            <div className="w-full max-w-[460px] overflow-hidden rounded-2xl shadow-2xl">
               {currentTrack.cover ? (
                 <img
                   ref={imageRef}
                   src={currentTrack.cover}
                   alt={currentTrack.title}
                   crossOrigin="anonymous"
-                  className="
-                    aspect-square
-                    w-full
-                    object-cover
-                  "
+                  className="aspect-square w-full object-cover"
                 />
               ) : (
-                <div
-                  className="
-                    flex
-                    aspect-square
-                    w-full
-                    items-center
-                    justify-center
-                    bg-surface
-                  "
-                >
+                <div className="flex aspect-square w-full items-center justify-center bg-surface">
                   <Music2 className="h-20 w-20 text-text-muted" />
                 </div>
               )}
             </div>
-          </div>
+          </motion.div>
 
-          {/* DESKTOP PLAYER */}
+          {/* Player */}
 
-          <div
-            className="
-              w-1/2
-              max-w-[480px]
-            "
+          <motion.div
+            className="w-1/2 max-w-[480px]"
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{
+              duration: 0.45,
+              delay: 0.08,
+            }}
           >
-            <h1
-              className="
-                truncate
-                font-display
-                text-3xl
-                font-bold
-              "
-            >
+            <h1 className="truncate font-display text-3xl font-bold">
               {currentTrack.title}
             </h1>
 
-            <p
-              className="
-                mt-2
-                truncate
-                text-base
-                text-text-muted
-              "
-            >
+            <p className="mt-2 truncate text-base text-text-muted">
               {currentTrack.artist || "Unknown Artist"}
             </p>
 
-            {/* PROGRESS */}
+            {/* Progress */}
 
             <div className="mt-8">
               <input
@@ -540,41 +459,33 @@ const NowPlaying = ({ onClose }) => {
                 value={Math.min(progress, duration || 0)}
                 onChange={handleSeek}
                 disabled={!duration}
+                aria-label="Song progress"
                 className="
                   h-1
                   w-full
                   cursor-pointer
                   accent-accent
+                  disabled:cursor-not-allowed
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-accent
                 "
               />
 
-              <div
-                className="
-                  mt-2
-                  flex
-                  justify-between
-                  text-xs
-                  text-text-muted
-                "
-              >
+              <div className="mt-2 flex justify-between text-xs text-text-muted">
                 <span>{formatTime(progress)}</span>
-
                 <span>{formatTime(duration)}</span>
               </div>
             </div>
 
-            {/* CONTROLS */}
+            {/* Controls */}
 
-            <div
-              className="
-                mt-8
-                flex
-                items-center
-                gap-8
-              "
-            >
-              <button
+            <div className="mt-8 flex items-center gap-8">
+              <motion.button
+                type="button"
                 onClick={prev}
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
                 className="
                   flex
                   h-10
@@ -585,13 +496,20 @@ const NowPlaying = ({ onClose }) => {
                   text-text-muted
                   hover:bg-surface
                   hover:text-text-primary
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-accent
                 "
+                aria-label="Previous track"
               >
                 <SkipBack className="h-5 w-5" />
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
+                type="button"
                 onClick={togglePlay}
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.94 }}
                 className="
                   flex
                   h-16
@@ -602,19 +520,26 @@ const NowPlaying = ({ onClose }) => {
                   bg-accent
                   text-white
                   shadow-lg
-                  transition-transform
-                  hover:scale-105
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-white
+                  focus-visible:ring-offset-2
+                  focus-visible:ring-offset-background
                 "
+                aria-label={isPlaying ? "Pause track" : "Play track"}
               >
                 {isPlaying ? (
                   <Pause className="h-6 w-6 fill-current" />
                 ) : (
                   <Play className="ml-0.5 h-6 w-6 fill-current" />
                 )}
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
+                type="button"
                 onClick={next}
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
                 className="
                   flex
                   h-10
@@ -625,15 +550,19 @@ const NowPlaying = ({ onClose }) => {
                   text-text-muted
                   hover:bg-surface
                   hover:text-text-primary
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-accent
                 "
+                aria-label="Next track"
               >
                 <SkipForward className="h-5 w-5" />
-              </button>
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

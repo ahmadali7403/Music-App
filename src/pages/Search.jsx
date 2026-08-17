@@ -37,7 +37,7 @@ const Search = () => {
   }, [query]);
 
   // =========================
-  // FILTER MOCK DATA
+  // FILTER DATA
   // =========================
 
   useEffect(() => {
@@ -113,11 +113,19 @@ const Search = () => {
     results.albums.length > 0 ||
     results.playlists.length > 0;
 
+  // No results yet (idle state or "no matches") -> lock the page to the
+  // available height so it can never scroll on mobile or desktop.
+  // As soon as there are results, go back to normal document flow so the
+  // page scrolls like before.
+  const containerClassName = hasResults
+    ? "space-y-8 pb-4"
+    : "flex h-full min-h-0 flex-col space-y-8 overflow-hidden pb-4";
+
   return (
-    <div className="space-y-8">
+    <div className={containerClassName}>
       {/* =========================
           HEADER
-          ========================= */}
+      ========================= */}
 
       <div>
         <h1 className="font-display text-3xl font-bold sm:text-4xl">Search</h1>
@@ -129,7 +137,7 @@ const Search = () => {
 
       {/* =========================
           SEARCH INPUT
-          ========================= */}
+      ========================= */}
 
       <div className="relative max-w-2xl">
         <SearchIcon
@@ -187,13 +195,14 @@ const Search = () => {
 
       {/* =========================
           BEFORE SEARCHING
-          ========================= */}
+      ========================= */}
 
       {!debouncedQuery && (
         <div
           className="
             flex
-            min-h-[calc(100vh-410px)]
+            flex-1
+            min-h-0
             items-center
             justify-center
             rounded-xl
@@ -218,13 +227,14 @@ const Search = () => {
 
       {/* =========================
           NO RESULTS
-          ========================= */}
+      ========================= */}
 
       {debouncedQuery && !hasResults && (
         <div
           className="
             flex
-            min-h-[calc(100vh-410px)]
+            flex-1
+            min-h-0
             items-center
             justify-center
             rounded-xl
@@ -250,7 +260,7 @@ const Search = () => {
 
       {/* =========================
           RESULTS
-          ========================= */}
+      ========================= */}
 
       {debouncedQuery && hasResults && (
         <div className="space-y-12 pb-8">
@@ -273,55 +283,41 @@ const Search = () => {
                       key={track.id}
                       onClick={() => handlePlayTrack(track)}
                       className="
-                          group
-                          flex
-                          cursor-pointer
-                          items-center
-                          gap-4
-                          rounded-xl
-                          p-3
-                          transition-colors
-                          hover:bg-surface
-                        "
+                        group
+                        flex
+                        cursor-pointer
+                        items-center
+                        gap-4
+                        rounded-xl
+                        p-3
+                        transition-colors
+                        hover:bg-surface
+                      "
                     >
-                      {/* Cover */}
-
                       <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
                         <img
                           src={track.cover}
                           alt={track.title}
-                          className="
-                              h-full
-                              w-full
-                              object-cover
-                            "
+                          loading="lazy"
+                          className="h-full w-full object-cover"
                         />
 
                         <div
                           className="
-                              absolute
-                              inset-0
-                              flex
-                              items-center
-                              justify-center
-                              bg-black/40
-                              opacity-0
-                              transition-opacity
-                              group-hover:opacity-100
-                            "
+                            absolute
+                            inset-0
+                            flex
+                            items-center
+                            justify-center
+                            bg-black/40
+                            opacity-0
+                            transition-opacity
+                            group-hover:opacity-100
+                          "
                         >
-                          <Play
-                            className="
-                                h-5
-                                w-5
-                                fill-current
-                                text-white
-                              "
-                          />
+                          <Play className="h-5 w-5 fill-current text-white" />
                         </div>
                       </div>
-
-                      {/* Info */}
 
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">
@@ -370,26 +366,27 @@ const Search = () => {
                       key={artist.id}
                       onClick={() => navigate(`/artist/${artist.id}`)}
                       className="
-                          group
-                          rounded-xl
-                          bg-surface
-                          p-4
-                          text-left
-                          transition-colors
-                          hover:bg-elevated
-                        "
+                        group
+                        rounded-xl
+                        bg-surface
+                        p-4
+                        text-left
+                        transition-colors
+                        hover:bg-elevated
+                      "
                     >
                       <img
                         src={artist.image}
                         alt={artist.name}
+                        loading="lazy"
                         className="
-                            mx-auto
-                            aspect-square
-                            w-full
-                            max-w-40
-                            rounded-full
-                            object-cover
-                          "
+                          mx-auto
+                          aspect-square
+                          w-full
+                          max-w-40
+                          rounded-full
+                          object-cover
+                        "
                       />
 
                       <h3 className="mt-4 truncate font-display font-semibold">
@@ -439,14 +436,15 @@ const Search = () => {
                         <img
                           src={album.cover}
                           alt={album.title}
+                          loading="lazy"
                           className="
-                              aspect-square
-                              w-full
-                              object-cover
-                              transition-transform
-                              duration-300
-                              group-hover:scale-105
-                            "
+                            aspect-square
+                            w-full
+                            object-cover
+                            transition-transform
+                            duration-300
+                            group-hover:scale-105
+                          "
                         />
                       </div>
 
@@ -493,14 +491,15 @@ const Search = () => {
                       <img
                         src={playlist.cover}
                         alt={playlist.name || playlist.title}
+                        loading="lazy"
                         className="
-                            aspect-square
-                            w-full
-                            object-cover
-                            transition-transform
-                            duration-300
-                            group-hover:scale-105
-                          "
+                          aspect-square
+                          w-full
+                          object-cover
+                          transition-transform
+                          duration-300
+                          group-hover:scale-105
+                        "
                       />
                     </div>
 

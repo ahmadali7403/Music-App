@@ -10,7 +10,7 @@ import playlists from "../data/playlists";
 import usePlayerStore from "../store/playerStore";
 
 const formatDuration = (seconds) => {
-  if (!Number.isFinite(seconds)) {
+  if (!Number.isFinite(seconds) || seconds < 0) {
     return "00:00";
   }
 
@@ -26,6 +26,7 @@ const Equalizer = () => {
   return (
     <div
       className="flex h-4 items-end gap-[2px]"
+      role="status"
       aria-label="Currently playing"
     >
       <motion.span
@@ -71,27 +72,14 @@ const AlbumDetail = () => {
   const { id } = useParams();
 
   const currentTrack = usePlayerStore((state) => state.currentTrack);
-
   const isPlaying = usePlayerStore((state) => state.isPlaying);
-
   const playTrack = usePlayerStore((state) => state.playTrack);
-
   const togglePlay = usePlayerStore((state) => state.togglePlay);
 
-  /*
-    Find whether the ID belongs to
-    an album or a playlist.
-  */
-
   const album = albums.find((item) => item.id === id);
-
   const playlist = playlists.find((item) => item.id === id);
 
   const isPlaylist = Boolean(playlist);
-
-  /*
-    Get tracks for the current album/playlist.
-  */
 
   const detailTracks = useMemo(() => {
     if (album) {
@@ -107,10 +95,6 @@ const AlbumDetail = () => {
     return [];
   }, [album, playlist]);
 
-  /*
-    Header information
-  */
-
   const title = album?.title || playlist?.name || "Not Found";
 
   const cover = album?.cover || playlist?.cover || tracks[0]?.cover;
@@ -121,53 +105,42 @@ const AlbumDetail = () => {
 
   const owner = artist?.name || playlist?.owner || "Your Collection";
 
-  /*
-    Total duration
-  */
-
   const totalDuration = detailTracks.reduce(
     (total, track) => total + (track.duration || 0),
     0,
   );
 
-  /*
-    Play selected track.
-
-    IMPORTANT:
-    We keep the FULL track list as the queue.
-    This allows Previous to work correctly.
-
-    Example:
-
-    1 → 2 → 3 → 4
-
-    Click 3:
-
-    Current = 3
-
-    Previous → 2
-    Next → 4
-  */
-
   const handlePlayTrack = (track) => {
     playTrack(track, detailTracks);
   };
 
-  /*
-    Not found
-  */
+  const handleTrackKeyDown = (event, track) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+
+      if (currentTrack?.id === track.id) {
+        togglePlay();
+      } else {
+        handlePlayTrack(track);
+      }
+    }
+  };
 
   if (!album && !playlist) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex min-h-[60vh] items-center justify-center px-4"
+      >
         <div className="text-center">
           <h1 className="font-display text-3xl font-bold">Not Found</h1>
 
-          <p className="mt-2 text-text-muted">
+          <p className="mt-2 text-sm text-text-muted sm:text-base">
             The album or playlist you're looking for doesn't exist.
           </p>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -177,40 +150,89 @@ const AlbumDetail = () => {
           HEADER
       ========================= */}
 
-      <header
+      <motion.header
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: 0.45,
+          ease: "easeOut",
+        }}
         className="
-          flex flex-col gap-6
-          md:flex-row md:items-end
+          flex
+          flex-col
+          gap-6
+          md:flex-row
+          md:items-end
+          md:gap-8
         "
       >
-        {/* Album / Playlist Art */}
+        {/* COVER */}
 
-        <img
-          src={cover}
-          alt={title}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            duration: 0.5,
+            ease: "easeOut",
+          }}
           className="
-            h-52 w-52
-            rounded-xl
-            object-cover
-            shadow-2xl
-
-            sm:h-60 sm:w-60
-
-            md:h-64 md:w-64
+            mx-auto
+            w-full
+            max-w-[260px]
+            shrink-0
+            sm:max-w-[280px]
+            md:mx-0
+            md:max-w-[256px]
+            lg:max-w-[280px]
           "
-        />
+        >
+          <motion.img
+            src={cover}
+            alt={title}
+            loading="eager"
+            whileHover={{
+              scale: 1.025,
+            }}
+            transition={{
+              duration: 0.3,
+              ease: "easeOut",
+            }}
+            className="
+              aspect-square
+              w-full
+              rounded-2xl
+              object-cover
+              shadow-2xl
+            "
+          />
+        </motion.div>
 
-        {/* Header Information */}
+        {/* HEADER INFO */}
 
-        <div className="min-w-0">
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{
+            duration: 0.45,
+            delay: 0.1,
+            ease: "easeOut",
+          }}
+          className="
+            min-w-0
+            flex-1
+            text-center
+            md:text-left
+          "
+        >
           <p
             className="
               mb-2
-              text-sm
-              font-medium
+              text-xs
+              font-semibold
               uppercase
-              tracking-wider
+              tracking-[0.18em]
               text-text-muted
+              sm:text-sm
             "
           >
             {isPlaylist ? "Playlist" : "Album"}
@@ -218,13 +240,13 @@ const AlbumDetail = () => {
 
           <h1
             className="
+              break-words
               font-display
-              text-4xl
+              text-3xl
               font-bold
-
-              sm:text-5xl
-
-              lg:text-6xl
+              leading-tight
+              sm:text-4xl
+              lg:text-5xl
             "
           >
             {title}
@@ -232,25 +254,23 @@ const AlbumDetail = () => {
 
           <div
             className="
-              mt-5
+              mt-4
               flex
               flex-wrap
               items-center
-              gap-2
-              text-sm
+              justify-center
+              gap-x-2
+              gap-y-1
+              text-xs
               text-text-muted
+              sm:mt-5
+              sm:text-sm
+              md:justify-start
             "
           >
-            <span
-              className="
-                font-medium
-                text-text-primary
-              "
-            >
-              {owner}
-            </span>
+            <span className="font-medium text-text-primary">{owner}</span>
 
-            <span>•</span>
+            <span aria-hidden="true">•</span>
 
             <span>
               {detailTracks.length}{" "}
@@ -259,57 +279,61 @@ const AlbumDetail = () => {
 
             {!isPlaylist && album?.year && (
               <>
-                <span>•</span>
-
+                <span aria-hidden="true">•</span>
                 <span>{album.year}</span>
               </>
             )}
 
             {totalDuration > 0 && (
               <>
-                <span>•</span>
-
+                <span aria-hidden="true">•</span>
                 <span>{formatDuration(totalDuration)}</span>
               </>
             )}
           </div>
-        </div>
-      </header>
+        </motion.div>
+      </motion.header>
 
       {/* =========================
           TRACK TABLE
       ========================= */}
 
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: 0.45,
+          delay: 0.15,
+          ease: "easeOut",
+        }}
         className="
-          mt-12
+          mt-8
           overflow-hidden
-          rounded-xl
+          rounded-2xl
           bg-surface
+          sm:mt-10
         "
       >
-        {/* Table Header */}
+        {/* TABLE HEADER */}
 
         <div
           className="
             grid
-
-            grid-cols-[40px_minmax(0,2fr)_minmax(120px,1fr)_80px]
-
-            gap-4
-
+            grid-cols-[36px_minmax(0,1fr)_70px]
+            gap-3
             border-b
             border-elevated
-
-            px-4
+            px-3
             py-3
-
-            text-xs
-            font-medium
+            text-[10px]
+            font-semibold
             uppercase
             tracking-wider
             text-text-muted
-
+            sm:grid-cols-[40px_minmax(0,2fr)_minmax(120px,1fr)_80px]
+            sm:gap-4
+            sm:px-4
+            sm:text-xs
             md:grid-cols-[50px_minmax(0,2fr)_minmax(160px,1fr)_100px_80px]
           "
         >
@@ -324,7 +348,7 @@ const AlbumDetail = () => {
           <span className="text-right">Time</span>
         </div>
 
-        {/* Track Rows */}
+        {/* TRACK ROWS */}
 
         <div>
           {detailTracks.map((track, index) => {
@@ -336,15 +360,32 @@ const AlbumDetail = () => {
 
             const isActive = isCurrent && isPlaying;
 
-            /*
-                Mock play count.
-              */
-
             const playCount = 1200 + (index + 1) * 847;
 
             return (
-              <div
+              <motion.div
                 key={track.id}
+                initial={{
+                  opacity: 0,
+                  y: 8,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{
+                  duration: 0.25,
+                  delay: Math.min(index * 0.035, 0.3),
+                  ease: "easeOut",
+                }}
+                whileHover={{
+                  x: 2,
+                }}
+                tabIndex={0}
+                role="button"
+                aria-label={`${
+                  isCurrent && isPlaying ? "Pause" : "Play"
+                } ${track.title}`}
                 onClick={() => {
                   if (isCurrent) {
                     togglePlay();
@@ -352,31 +393,40 @@ const AlbumDetail = () => {
                     handlePlayTrack(track);
                   }
                 }}
+                onKeyDown={(event) => handleTrackKeyDown(event, track)}
                 className={`
-                    group
-                    grid
-                    cursor-pointer
+                  group
+                  grid
+                  cursor-pointer
+                  outline-none
 
-                    grid-cols-[40px_minmax(0,2fr)_minmax(120px,1fr)_80px]
+                  grid-cols-[36px_minmax(0,1fr)_70px]
+                  gap-3
 
-                    gap-4
+                  border-b
+                  border-elevated/50
 
-                    border-b
-                    border-elevated/50
+                  px-3
+                  py-3
 
-                    px-4
-                    py-3
+                  transition-colors
 
-                    transition-colors
+                  hover:bg-elevated/70
+                  focus-visible:bg-elevated
+                  focus-visible:ring-2
+                  focus-visible:ring-inset
+                  focus-visible:ring-accent
 
-                    md:grid-cols-[50px_minmax(0,2fr)_minmax(160px,1fr)_100px_80px]
+                  sm:grid-cols-[40px_minmax(0,2fr)_minmax(120px,1fr)_80px]
+                  sm:gap-4
+                  sm:px-4
 
-                    ${isCurrent ? "bg-elevated" : "hover:bg-elevated/70"}
-                  `}
+                  md:grid-cols-[50px_minmax(0,2fr)_minmax(160px,1fr)_100px_80px]
+
+                  ${isCurrent ? "bg-elevated/90" : ""}
+                `}
               >
-                {/* =========================
-                      INDEX / PLAY / EQUALIZER
-                  ========================= */}
+                {/* INDEX / PLAY / EQUALIZER */}
 
                 <div className="flex items-center">
                   {isActive ? (
@@ -385,153 +435,145 @@ const AlbumDetail = () => {
                     <>
                       <span
                         className={`
-                            text-sm
-                            text-text-muted
+                          text-xs
+                          text-text-muted
+                          group-hover:hidden
+                          sm:text-sm
 
-                            group-hover:hidden
-
-                            ${isCurrent ? "text-accent" : ""}
-                          `}
+                          ${isCurrent ? "text-accent" : ""}
+                        `}
                       >
                         {index + 1}
                       </span>
 
                       <Play
                         className="
-                            hidden
-                            h-4
-                            w-4
-                            fill-current
-                            text-text-primary
-                            group-hover:block
-                          "
+                          hidden
+                          h-4
+                          w-4
+                          fill-current
+                          text-text-primary
+                          group-hover:block
+                          group-focus:block
+                        "
+                        aria-hidden="true"
                       />
                     </>
                   )}
                 </div>
 
-                {/* =========================
-                      TITLE + ARTIST
-                  ========================= */}
+                {/* TITLE + ARTIST */}
 
                 <div
                   className="
-                      flex
-                      min-w-0
-                      items-center
-                      gap-3
-                    "
+                    flex
+                    min-w-0
+                    items-center
+                    gap-3
+                  "
                 >
                   <img
                     src={track.cover}
                     alt=""
+                    loading="lazy"
                     className="
-                        hidden
-                        h-10
-                        w-10
-                        rounded-lg
-                        object-cover
-
-                        sm:block
-                      "
+                      hidden
+                      h-10
+                      w-10
+                      shrink-0
+                      rounded-lg
+                      object-cover
+                      sm:block
+                    "
                   />
 
                   <div className="min-w-0">
                     <p
                       className={`
-                          truncate
-                          text-sm
-                          font-medium
+                        truncate
+                        text-sm
+                        font-medium
+                        sm:text-[15px]
 
-                          ${isCurrent ? "text-accent" : "text-text-primary"}
-                        `}
+                        ${isCurrent ? "text-accent" : "text-text-primary"}
+                      `}
                     >
                       {track.title}
                     </p>
 
                     <p
                       className="
-                          truncate
-                          text-xs
-                          text-text-muted
-                        "
+                        mt-0.5
+                        truncate
+                        text-[11px]
+                        text-text-muted
+                        sm:text-xs
+                      "
                     >
                       {trackArtist?.name || "Unknown Artist"}
                     </p>
                   </div>
                 </div>
 
-                {/* =========================
-                      ALBUM
-                  ========================= */}
+                {/* ALBUM */}
 
                 <div
                   className="
-                      hidden
-                      items-center
-
-                      sm:flex
-                    "
+                    hidden
+                    items-center
+                    sm:flex
+                  "
                 >
                   <span
                     className="
-                        truncate
-                        text-sm
-                        text-text-muted
-                      "
+                      truncate
+                      text-sm
+                      text-text-muted
+                    "
                   >
                     {albums.find((item) => item.id === track.albumId)?.title ||
                       "Single"}
                   </span>
                 </div>
 
-                {/* =========================
-                      PLAY COUNT
-                  ========================= */}
+                {/* PLAY COUNT */}
 
                 <div
                   className="
-                      hidden
-                      items-center
-
-                      md:flex
-                    "
+                    hidden
+                    items-center
+                    md:flex
+                  "
                 >
-                  <span
-                    className="
-                        text-sm
-                        text-text-muted
-                      "
-                  >
+                  <span className="text-sm text-text-muted">
                     {playCount.toLocaleString()}
                   </span>
                 </div>
 
-                {/* =========================
-                      DURATION
-                  ========================= */}
+                {/* DURATION */}
 
                 <div
                   className="
-                      flex
-                      items-center
-                      justify-end
-                    "
+                    flex
+                    items-center
+                    justify-end
+                  "
                 >
                   <span
                     className="
-                        text-sm
-                        text-text-muted
-                      "
+                      text-xs
+                      text-text-muted
+                      sm:text-sm
+                    "
                   >
                     {formatDuration(track.duration)}
                   </span>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };
