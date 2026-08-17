@@ -27,6 +27,12 @@ const usePlayerStore = create((set, get) => ({
   volume: 1,
 
   // =========================
+  // Library State
+  // =========================
+
+  viewMode: "grid",
+
+  // =========================
   // Player Actions
   // =========================
 
@@ -102,6 +108,16 @@ const usePlayerStore = create((set, get) => ({
   setVolume: (volume) => {
     set({
       volume,
+    });
+  },
+
+  // =========================
+  // Library Actions
+  // =========================
+
+  setViewMode: (mode) => {
+    set({
+      viewMode: mode,
     });
   },
 

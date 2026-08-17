@@ -1,4 +1,5 @@
 import { useState } from "react";
+import NowPlaying from "./NowPlaying";
 import { NavLink, Outlet } from "react-router-dom";
 import {
   Home,
@@ -49,6 +50,7 @@ const formatTime = (seconds) => {
 
 const Layout = () => {
   const [isPlaylistsOpen, setIsPlaylistsOpen] = useState(true);
+  const [isNowPlayingOpen, setIsNowPlayingOpen] = useState(false);
 
   // Keep the single Audio instance mounted with Layout
   useAudioPlayer();
@@ -83,6 +85,12 @@ const Layout = () => {
     const value = Number(event.target.value);
 
     setVolume(value);
+  };
+
+  const openNowPlaying = () => {
+    if (!currentTrack) return;
+
+    setIsNowPlayingOpen(true);
   };
 
   return (
@@ -333,6 +341,7 @@ const Layout = () => {
           ========================= */}
 
       <div
+        onClick={openNowPlaying}
         className="
           fixed
           bottom-16
@@ -340,6 +349,7 @@ const Layout = () => {
           right-0
           z-40
           h-[190px]
+          cursor-pointer
           border-t
           border-elevated
           bg-surface
@@ -370,15 +380,27 @@ const Layout = () => {
         >
           {/* Track Info */}
 
-          <div
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              openNowPlaying();
+            }}
+            disabled={!currentTrack}
             className="
               flex
               min-w-0
               items-center
               gap-3
+              text-left
+              transition-opacity
+              hover:opacity-80
+              disabled:cursor-default
+              disabled:opacity-100
 
               md:w-1/4
             "
+            aria-label="Open now playing"
           >
             {currentTrack?.cover ? (
               <img
@@ -420,11 +442,14 @@ const Layout = () => {
                   : "Choose a song to start listening"}
               </p>
             </div>
-          </div>
+          </button>
 
           {/* Controls + Seek */}
 
-          <div className="flex flex-1 flex-col gap-2">
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="flex flex-1 flex-col gap-2"
+          >
             <div className="flex items-center justify-center gap-5">
               <button
                 onClick={prev}
@@ -516,6 +541,7 @@ const Layout = () => {
           {/* Volume */}
 
           <div
+            onClick={(event) => event.stopPropagation()}
             className="
               hidden
               items-center
@@ -545,6 +571,14 @@ const Layout = () => {
           </div>
         </div>
       </div>
+
+      {/* =========================
+          NOW PLAYING OVERLAY
+          ========================= */}
+
+      {isNowPlayingOpen && (
+        <NowPlaying onClose={() => setIsNowPlayingOpen(false)} />
+      )}
     </div>
   );
 };
